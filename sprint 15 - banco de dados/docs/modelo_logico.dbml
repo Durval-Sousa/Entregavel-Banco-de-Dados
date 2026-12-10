@@ -1,0 +1,35 @@
+// Cole em https://dbdiagram.io/d  (Export > PNG/PDF)
+Table usuarios {
+  id serial [pk]
+  nome varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  senha_hash varchar(255) [not null]
+  cpf char(11) [unique]
+  tipo varchar(10) [not null, default: 'CLIENTE']
+  criado_em timestamp [not null, default: `now()`]
+}
+Table categorias {
+  id serial [pk]
+  nome varchar(80) [not null, unique]
+}
+Table produtos {
+  id serial [pk]
+  categoria_id integer [not null, ref: > categorias.id]
+  nome varchar(150) [not null]
+  descricao text
+  preco numeric(10,2) [not null]
+  estoque integer [not null, default: 0]
+}
+Table pedidos {
+  id serial [pk]
+  usuario_id integer [not null, ref: > usuarios.id]
+  data_pedido timestamp [not null, default: `now()`]
+  status varchar(15) [not null, default: 'PENDENTE']
+}
+Table itens_pedido {
+  pedido_id integer [not null, ref: > pedidos.id]
+  produto_id integer [not null, ref: > produtos.id]
+  quantidade integer [not null]
+  preco_unitario numeric(10,2) [not null]
+  indexes { (pedido_id, produto_id) [pk] }
+}
