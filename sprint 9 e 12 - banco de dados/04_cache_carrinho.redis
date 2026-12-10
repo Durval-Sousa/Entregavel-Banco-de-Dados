@@ -1,0 +1,29 @@
+# Parte 1 e 2 - Cache do carrinho de compras no Redis
+#
+# KEY DESIGN
+#   cart:user:{id}        carrinho de usuário logado   (ex.: cart:user:1001)
+#   cart:session:{uuid}   carrinho de visitante         (ex.: cart:session:a1b2c3)
+#
+# ESTRUTURA: Hash
+#   campo = product:{id}   valor = quantidade
+#   Permite alterar um item sem reescrever o carrinho inteiro.
+#
+# Execute com:  grep -v "^#" 04_cache_carrinho.redis | redis-cli
+
+DEL cart:user:1001
+
+HSET cart:user:1001 product:101 1
+HSET cart:user:1001 product:103 2
+HINCRBY cart:user:1001 product:101 1
+HGET cart:user:1001 product:101
+HGETALL cart:user:1001
+HLEN cart:user:1001
+
+EXPIRE cart:user:1001 86400
+TTL cart:user:1001
+
+HDEL cart:user:1001 product:103
+HGETALL cart:user:1001
+
+EXPIRE cart:user:1001 5
+TTL cart:user:1001

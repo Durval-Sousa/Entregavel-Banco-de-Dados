@@ -1,0 +1,19 @@
+# Parte 3 (Bônus) - Estratégia de invalidação do cache
+#
+# 1) Checkout concluído: o pedido já foi gravado no banco principal,
+#    então o carrinho em cache deve ser removido.
+# 2) Atividade no carrinho: renovar o TTL a cada alteração (expiração deslizante).
+# 3) Abandono: sem atividade, o TTL expira a chave sozinho (24 h).
+#
+# Execute com:  grep -v "^#" 05_cache_invalidacao.redis | redis-cli
+
+HSET cart:user:1001 product:101 1 product:103 2
+EXPIRE cart:user:1001 86400
+
+HINCRBY cart:user:1001 product:101 1
+EXPIRE cart:user:1001 86400
+
+EXISTS cart:user:1001
+DEL cart:user:1001
+EXISTS cart:user:1001
+HGETALL cart:user:1001
